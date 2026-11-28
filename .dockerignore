@@ -1,0 +1,10 @@
+.venv
+.env
+*.db
+data
+tests
+scripts
+__pycache__
+.pytest_cache
+*.migrated
+user_languages.json
