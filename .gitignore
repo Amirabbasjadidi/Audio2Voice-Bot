@@ -1,0 +1,11 @@
+.env
+*.db
+*.db-journal
+data/
+*.migrated
+user_languages.json
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+scripts/_media_out/

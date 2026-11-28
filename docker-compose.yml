@@ -1,0 +1,34 @@
+# Public Bot API (20 MB / 50 MB limits):
+#   docker compose up -d --build
+# With the local Bot API server (up to 2000 MB): set LOCAL_BOT_API_URL=http://telegram-bot-api:8081,
+# TELEGRAM_API_ID and TELEGRAM_API_HASH in .env, then:
+#   docker compose --profile local-api up -d --build
+services:
+  bot:
+    build:
+      context: .
+      args:
+        INSTALL_STT: "${INSTALL_STT:-false}"
+    env_file: .env
+    environment:
+      DB_PATH: /data/bot.db
+    volumes:
+      - bot-data:/data
+      # Local-mode getFile returns paths inside this directory; mount it at the same path, read-only.
+      - telegram-bot-api-data:/var/lib/telegram-bot-api:ro
+    restart: unless-stopped
+
+  telegram-bot-api:
+    image: aiogram/telegram-bot-api:latest
+    profiles: ["local-api"]
+    environment:
+      TELEGRAM_API_ID: "${TELEGRAM_API_ID}"
+      TELEGRAM_API_HASH: "${TELEGRAM_API_HASH}"
+      TELEGRAM_LOCAL: "1"
+    volumes:
+      - telegram-bot-api-data:/var/lib/telegram-bot-api
+    restart: unless-stopped
+
+volumes:
+  bot-data:
+  telegram-bot-api-data:
