@@ -34,6 +34,17 @@ CREATE TABLE IF NOT EXISTS jobs (
     created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_users_last_seen ON users(last_seen);
+CREATE INDEX IF NOT EXISTS idx_jobs_user_created ON jobs(user_id, created_at);
+CREATE TABLE IF NOT EXISTS cache (
+    key TEXT PRIMARY KEY,
+    file_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pending (
+    key TEXT PRIMARY KEY,
+    data_json TEXT NOT NULL,
+    age_sec REAL NOT NULL
+);
 """
 
 
@@ -159,9 +170,50 @@ class Database:
             "active_week": await self._scalar("SELECT COUNT(*) FROM users WHERE last_seen >= ?", now - 7 * 86400),
             "banned": await self._scalar("SELECT COUNT(*) FROM users WHERE banned = 1"),
             "jobs": await self._scalar("SELECT COUNT(*) FROM jobs"),
-            "failed": await self._scalar("SELECT COUNT(*) FROM jobs WHERE status != 'success'"),
+            "failed": await self._scalar("SELECT COUNT(*) FROM jobs WHERE status = 'failed'"),
             "by_output": await self._pairs(
                 "SELECT output_type, COUNT(*) FROM jobs GROUP BY output_type ORDER BY 2 DESC"),
             "by_language": await self._pairs(
                 "SELECT COALESCE(language, '-'), COUNT(*) FROM users GROUP BY 1 ORDER BY 2 DESC"),
         }
+
+    async def jobs_since(self, user_id: int, since: int) -> int:
+        """Conversions a user started since `since` (cache hits are free and not counted)."""
+        return await self._scalar(
+            "SELECT COUNT(*) FROM jobs WHERE user_id = ? AND created_at >= ? AND status != 'cached'", user_id, since)
+
+    async def cache_get(self, key: str) -> str | None:
+        async with self.conn.execute("SELECT file_id FROM cache WHERE key = ?", (key,)) as cur:
+            row = await cur.fetchone()
+        return row[0] if row else None
+
+    async def cache_put(self, key: str, file_id: str) -> None:
+        await self.conn.execute("INSERT OR REPLACE INTO cache (key, file_id, created_at) VALUES (?, ?, ?)",
+                                (key, file_id, int(time.time())))
+        await self.conn.commit()
+
+    async def cache_delete(self, key: str) -> None:
+        await self.conn.execute("DELETE FROM cache WHERE key = ?", (key,))
+        await self.conn.commit()
+
+    async def save_pending(self, items: list[tuple[str, str, float]]) -> None:
+        """Replace the stored pending menus with (key, json, age_sec) rows."""
+        await self.conn.execute("DELETE FROM pending")
+        await self.conn.executemany("INSERT INTO pending (key, data_json, age_sec) VALUES (?, ?, ?)", items)
+        await self.conn.commit()
+
+    async def take_pending(self) -> list[tuple[str, str, float]]:
+        """Return the stored pending menus and clear them."""
+        async with self.conn.execute("SELECT key, data_json, age_sec FROM pending") as cur:
+            rows = [(r[0], r[1], float(r[2])) for r in await cur.fetchall()]
+        await self.conn.execute("DELETE FROM pending")
+        await self.conn.commit()
+        return rows
+
+    async def backup(self, path: str | Path) -> None:
+        """Consistent copy of the whole database (safe while the bot is running)."""
+        target = await aiosqlite.connect(str(path))
+        try:
+            await self.conn.backup(target)
+        finally:
+            await target.close()

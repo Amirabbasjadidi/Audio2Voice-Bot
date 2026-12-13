@@ -1,5 +1,5 @@
 {
-  "start": "Welcome! Send me an audio file, a voice message, a video or a video note (up to {limit} MB).\nI'll ask what you want to get: voice message, MP3, video note, MP4 or text.\n✂️ Before converting you can trim, change the speed or normalize the volume. You can also put a range like 00:30-01:15 in the file caption to trim it.",
+  "start": "Welcome! Send me an audio file, a voice message, a video or a video note (up to {limit} MB).\nI'll ask what you want to get: voice message, MP3, video note, MP4 or text.\n✂️ Before converting you can trim, change the speed or normalize the volume. You can also put a range like 00:30-01:15 in the file caption to trim it.\nMore formats: M4A, WAV, FLAC and GIF. In groups, reply to a file with /convert.",
   "error_conversion": "An error occurred while converting the file. Please try again.",
   "error_download": "An error occurred while downloading the file. Please try again.",
   "invalid_file": "Please send a valid audio file (mp3, ogg, wav, m4a, flac, aac, opus...), a voice message, a video or a video note.",
@@ -19,7 +19,6 @@
   "not_member": "You are not a member of the channel yet! Please join first.",
   "join_message": "You have joined all the channels!\nPlease send your file again.",
   "processing_video": "The video is being processed, please wait.",
-  "queued": "⏳ Waiting in the queue...",
   "busy": "⏳ You already have a conversion running. Please wait until it finishes.",
   "choose_output": "What would you like to get? You can set the editing options first.",
   "out_voice": "🎤 Voice message",
@@ -55,5 +54,14 @@
   "broadcast_done": "📣 Broadcast finished.\nSent: {sent}\nFailed: {failed}\nBlocked the bot: {blocked}",
   "ban_usage": "Usage: /ban USER_ID or /unban USER_ID",
   "user_banned": "User {user_id} has been banned.",
-  "user_unbanned": "User {user_id} has been unbanned."
+  "user_unbanned": "User {user_id} has been unbanned.",
+  "queued_pos": "⏳ Waiting in the queue... (position {position})",
+  "quota_reached": "You have reached the daily limit of {limit} conversions. Please try again later.",
+  "convert_usage": "Reply to an audio file, voice message or video with /convert.",
+  "cmd_convert": "Convert the replied audio or video",
+  "backup_caption": "🗄 Database backup {date}",
+  "out_m4a": "M4A",
+  "out_wav": "WAV",
+  "out_flac": "FLAC",
+  "out_gif": "🎞 GIF"
 }

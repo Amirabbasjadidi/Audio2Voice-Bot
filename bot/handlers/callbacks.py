@@ -1,12 +1,15 @@
 """Menu buttons (outputs + editing toggles), trim FSM, /cancel and the membership re-check."""
 from __future__ import annotations
 
+import time
+
 from aiogram import Bot, F, Router
+from aiogram.enums import ChatType
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, ForceReply, Message, ReplyParameters
 
 from ..callbacks import MembershipCB, MenuCB
 from ..config import Settings
@@ -80,7 +83,14 @@ async def on_menu(
         await state.update_data(job=job_id)
         await query.answer()
         duration = fmt_ts(job.duration) if job.duration else "?"
-        await bot.send_message(job.chat_id, t(lang, "trim_prompt", duration=duration))
+        in_group = query.message is not None and query.message.chat.type != ChatType.PRIVATE
+        # In groups the bot only sees replies to its own messages (privacy mode), so ask for one.
+        await bot.send_message(
+            job.chat_id, t(lang, "trim_prompt", duration=duration),
+            reply_parameters=ReplyParameters(message_id=job.message_id, allow_sending_without_reply=True)
+            if in_group else None,
+            reply_markup=ForceReply(selective=True) if in_group else None,
+        )
     elif action == "close":
         await query.answer()
         try:
@@ -88,6 +98,11 @@ async def on_menu(
         except TelegramBadRequest:
             pass
     elif action == "out" and callback_data.value in job.outputs:
+        if (settings.daily_limit and job.user_id not in settings.admin_ids
+                and await db.jobs_since(job.user_id, int(time.time()) - 86400) >= settings.daily_limit
+                and await db.cache_get(job.cache_key(callback_data.value)) is None):
+            await query.answer(t(lang, "quota_reached", limit=settings.daily_limit), show_alert=True)
+            return
         if not jobs.try_lock_user(job.user_id):
             await query.answer(t(lang, "busy"), show_alert=True)
             return
@@ -102,6 +117,8 @@ async def on_menu(
 
 @router.message(Command("cancel"))
 async def cmd_cancel(message: Message, state: FSMContext, lang: str) -> None:
+    if message.chat.type != ChatType.PRIVATE and await state.get_state() is None:
+        return  # in groups, stay quiet unless this user is actually in the middle of a trim
     await state.clear()
     await message.answer(t(lang, "cancelled"))
 

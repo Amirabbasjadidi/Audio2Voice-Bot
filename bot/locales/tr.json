@@ -1,5 +1,5 @@
 {
-  "start": "Hoş geldiniz! Bana bir ses dosyası, sesli mesaj, video veya görüntülü mesaj gönderin ({limit} MB'a kadar).\nNe almak istediğinizi soracağım: sesli mesaj, MP3, görüntülü mesaj, MP4 veya metin.\n✂️ Dönüştürmeden önce kırpabilir, hızı değiştirebilir veya ses seviyesini normalleştirebilirsiniz. Kırpmak için dosya açıklamasına 00:30-01:15 gibi bir aralık da yazabilirsiniz.",
+  "start": "Hoş geldiniz! Bana bir ses dosyası, sesli mesaj, video veya görüntülü mesaj gönderin ({limit} MB'a kadar).\nNe almak istediğinizi soracağım: sesli mesaj, MP3, görüntülü mesaj, MP4 veya metin.\n✂️ Dönüştürmeden önce kırpabilir, hızı değiştirebilir veya ses seviyesini normalleştirebilirsiniz. Kırpmak için dosya açıklamasına 00:30-01:15 gibi bir aralık da yazabilirsiniz.\nDaha fazla format: M4A, WAV, FLAC ve GIF. Gruplarda bir dosyayı /convert ile yanıtlayın.",
   "error_conversion": "Dosya dönüştürme sırasında bir hata oluştu. Lütfen tekrar deneyin.",
   "error_download": "Dosya indirilirken bir hata oluştu. Lütfen tekrar deneyin.",
   "invalid_file": "Lütfen geçerli bir ses dosyası (mp3, ogg, wav, m4a, flac, aac, opus...), sesli mesaj, video veya görüntülü mesaj gönderin.",
@@ -19,7 +19,6 @@
   "not_member": "Henüz kanala katılmadınız! Lütfen önce katılın.",
   "join_message": "Tüm kanallara katıldınız!\nDosyanızı tekrar gönderin.",
   "processing_video": "Video işleniyor, lütfen bekleyin...",
-  "queued": "⏳ Sırada bekleniyor...",
   "busy": "⏳ Zaten devam eden bir dönüştürmeniz var. Lütfen bitmesini bekleyin.",
   "choose_output": "Ne almak istersiniz? Önce düzenleme seçeneklerini ayarlayabilirsiniz.",
   "out_voice": "🎤 Sesli mesaj",
@@ -55,5 +54,14 @@
   "broadcast_done": "📣 Toplu gönderim tamamlandı.\nGönderilen: {sent}\nBaşarısız: {failed}\nBotu engelleyen: {blocked}",
   "ban_usage": "Kullanım: /ban USER_ID veya /unban USER_ID",
   "user_banned": "{user_id} kullanıcısı yasaklandı.",
-  "user_unbanned": "{user_id} kullanıcısının yasağı kaldırıldı."
+  "user_unbanned": "{user_id} kullanıcısının yasağı kaldırıldı.",
+  "queued_pos": "⏳ Sırada bekleniyor... ({position}. sıra)",
+  "quota_reached": "Günlük {limit} dönüştürme sınırına ulaştınız. Lütfen daha sonra tekrar deneyin.",
+  "convert_usage": "Bir ses dosyasını, sesli mesajı veya videoyu /convert ile yanıtlayın.",
+  "cmd_convert": "Yanıtlanan ses veya videoyu dönüştür",
+  "backup_caption": "🗄 Veritabanı yedeği {date}",
+  "out_m4a": "M4A",
+  "out_wav": "WAV",
+  "out_flac": "FLAC",
+  "out_gif": "🎞 GIF"
 }

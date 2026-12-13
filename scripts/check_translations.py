@@ -5,6 +5,7 @@ Usage: python scripts/check_translations.py   (exit code 1 on any mismatch)
 from __future__ import annotations
 
 import json
+import re
 import string
 import sys
 from pathlib import Path
@@ -34,7 +35,7 @@ def check() -> list[str]:
                 problems.append(f"{lang}.{key}: placeholders {sorted(placeholders(text))} != en {sorted(placeholders(en[key]))}")
             if any(c in text for c in "<>&"):
                 problems.append(f"{lang}.{key}: contains < > or & (messages are sent with parse_mode=HTML)")
-            if lang != "en" and text == en[key] and any(ch.isalpha() for ch in text.replace("MP3", "")):
+            if lang != "en" and text == en[key] and any(ch.isalpha() for ch in re.sub(r"MP3|M4A|WAV|FLAC|GIF", "", text)):
                 # warning only: words like "Video" or "Text" are legitimately the same in many languages
                 print(f"warning: {lang}.{key} is identical to English: {text!r}")
     if len(files) != 18:

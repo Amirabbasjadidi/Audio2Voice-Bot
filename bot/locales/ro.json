@@ -1,5 +1,5 @@
 {
-  "start": "Bine ai venit! Trimite-mi un fișier audio, un mesaj vocal, un videoclip sau un mesaj video (până la {limit} MB).\nTe voi întreba ce vrei să primești: mesaj vocal, MP3, mesaj video, MP4 sau text.\n✂️ Înainte de conversie poți tăia, schimba viteza sau normaliza volumul. Poți scrie și un interval precum 00:30-01:15 în descrierea fișierului pentru a-l tăia.",
+  "start": "Bine ai venit! Trimite-mi un fișier audio, un mesaj vocal, un videoclip sau un mesaj video (până la {limit} MB).\nTe voi întreba ce vrei să primești: mesaj vocal, MP3, mesaj video, MP4 sau text.\n✂️ Înainte de conversie poți tăia, schimba viteza sau normaliza volumul. Poți scrie și un interval precum 00:30-01:15 în descrierea fișierului pentru a-l tăia.\nMai multe formate: M4A, WAV, FLAC și GIF. În grupuri, răspunde la un fișier cu /convert.",
   "error_conversion": "A apărut o eroare în timpul conversiei fișierului. Te rugăm să încerci din nou.",
   "error_download": "A apărut o eroare la descărcarea fișierului. Te rugăm să încerci din nou.",
   "invalid_file": "Te rog trimite un fișier audio valid (mp3, ogg, wav, m4a, flac, aac, opus...), un mesaj vocal, un videoclip sau un mesaj video.",
@@ -19,7 +19,6 @@
   "not_member": "Încă nu ești membru al canalului! Te rugăm să te alături mai întâi.",
   "join_message": "Te-ai alăturat tuturor canalelor!\nTrimite din nou fișierul tău.",
   "processing_video": "Videoclipul este în procesare, te rugăm să aștepți...",
-  "queued": "⏳ Se așteaptă la coadă...",
   "busy": "⏳ Ai deja o conversie în desfășurare. Te rog așteaptă să se termine.",
   "choose_output": "Ce vrei să primești? Poți seta mai întâi opțiunile de editare.",
   "out_voice": "🎤 Mesaj vocal",
@@ -55,5 +54,14 @@
   "broadcast_done": "📣 Trimiterea s-a încheiat.\nTrimise: {sent}\nEșuate: {failed}\nAu blocat botul: {blocked}",
   "ban_usage": "Utilizare: /ban USER_ID sau /unban USER_ID",
   "user_banned": "Utilizatorul {user_id} a fost blocat.",
-  "user_unbanned": "Utilizatorul {user_id} a fost deblocat."
+  "user_unbanned": "Utilizatorul {user_id} a fost deblocat.",
+  "queued_pos": "⏳ În așteptare la coadă... (poziția {position})",
+  "quota_reached": "Ai atins limita zilnică de {limit} conversii. Te rugăm să încerci mai târziu.",
+  "convert_usage": "Răspunde la un fișier audio, mesaj vocal sau video cu /convert.",
+  "cmd_convert": "Convertește audio sau video la care ai răspuns",
+  "backup_caption": "🗄 Copie de rezervă a bazei de date {date}",
+  "out_m4a": "M4A",
+  "out_wav": "WAV",
+  "out_flac": "FLAC",
+  "out_gif": "🎞 GIF"
 }

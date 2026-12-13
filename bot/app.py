@@ -5,6 +5,7 @@ import asyncio
 import contextlib
 import html
 import logging
+import secrets
 
 from aiogram import Bot, Dispatcher, F
 from aiogram.client.default import DefaultBotProperties
@@ -12,7 +13,9 @@ from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.client.telegram import TelegramAPIServer
 from aiogram.enums import ParseMode
 from aiogram.fsm.storage.memory import MemoryStorage
-from aiogram.types import BotCommand, ErrorEvent
+from aiogram.types import BotCommand, BotCommandScopeAllGroupChats, ErrorEvent
+from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
+from aiohttp import web
 
 from . import stt
 from .config import Settings, load_settings
@@ -41,10 +44,11 @@ def build_dispatcher(settings: Settings, db: Database, jobs: JobManager | None =
     dp["jobs"] = jobs or JobManager(settings.max_concurrent_jobs)
     dp["stt_enabled"] = stt.enabled(settings)
 
-    dp.message.filter(F.chat.type == "private")
     dp.message.outer_middleware(ThrottlingMiddleware())
     for observer in (dp.message, dp.callback_query):
-        observer.outer_middleware(UserMiddleware())
+        observer.middleware(UserMiddleware())  # inner: only for updates a handler accepted
+    for private_only in (admin.router, start.router, language.router):
+        private_only.message.filter(F.chat.type == "private")
 
     is_admin = AdminFilter(settings.admin_ids)
     admin.router.message.filter(is_admin)
@@ -77,9 +81,46 @@ async def set_commands(bot: Bot) -> None:
     def commands(lang: str) -> list[BotCommand]:
         return [BotCommand(command=c, description=t(lang, f"cmd_{c}")) for c in ("start", "lang", "cancel")]
 
+    def group_commands(lang: str) -> list[BotCommand]:
+        return [BotCommand(command="convert", description=t(lang, "cmd_convert"))]
+
+    groups = BotCommandScopeAllGroupChats()
     await bot.set_my_commands(commands("en"))
+    await bot.set_my_commands(group_commands("en"), scope=groups)
     for code in LANGUAGES:
         await bot.set_my_commands(commands(code), language_code=code)
+        await bot.set_my_commands(group_commands(code), scope=groups, language_code=code)
+
+
+WEBHOOK_PATH = "/webhook"
+
+
+async def health(_: web.Request) -> web.Response:
+    return web.Response(text="ok")
+
+
+def build_webhook_app(bot: Bot, dp: Dispatcher, secret: str) -> web.Application:
+    app = web.Application()
+    app.router.add_get("/health", health)
+    SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=secret).register(app, path=WEBHOOK_PATH)
+    setup_application(app, dp, bot=bot)
+    return app
+
+
+async def run_webhook(bot: Bot, dp: Dispatcher, settings: Settings) -> None:
+    """Serve Telegram updates on WEBHOOK_PORT at /webhook, plus GET /health for uptime checks."""
+    secret = settings.webhook_secret or secrets.token_urlsafe(32)  # Telegram echoes it; we reject requests without it
+    app = build_webhook_app(bot, dp, secret)
+    await bot.set_webhook(settings.webhook_url + WEBHOOK_PATH, secret_token=secret,
+                          allowed_updates=dp.resolve_used_update_types(), drop_pending_updates=False)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    await web.TCPSite(runner, "0.0.0.0", settings.webhook_port).start()
+    log.info("Webhook mode: %s%s, listening on port %s", settings.webhook_url, WEBHOOK_PATH, settings.webhook_port)
+    try:
+        await asyncio.Event().wait()
+    finally:
+        await runner.cleanup()
 
 
 async def main() -> None:
@@ -91,13 +132,22 @@ async def main() -> None:
     await db.migrate_json(LEGACY_LANGUAGES_FILE)
     bot = create_bot(settings)
     jobs = JobManager(settings.max_concurrent_jobs)
+    jobs.pending.load(await db.take_pending())  # menus from before a restart keep working
     dp = build_dispatcher(settings, db, jobs)
-    cleanup = asyncio.create_task(jobs.cleanup_loop())
+    tasks = [asyncio.create_task(jobs.cleanup_loop())]
+    if settings.backup_hours and settings.admin_ids:
+        tasks.append(asyncio.create_task(admin.backup_loop(bot, db, settings)))
     try:
         await set_commands(bot)
-        await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
+        if settings.webhook_url:
+            await run_webhook(bot, dp, settings)
+        else:
+            await bot.delete_webhook()
+            await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
     finally:
-        cleanup.cancel()
+        for task in tasks:
+            task.cancel()
+        await db.save_pending(jobs.pending.dump())
         await db.close()
         await bot.session.close()
 

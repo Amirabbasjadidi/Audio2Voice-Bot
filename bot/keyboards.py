@@ -6,7 +6,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from .callbacks import BroadcastCB, LangCB, MembershipCB, MenuCB
 from .i18n import LANGUAGE_NAMES, t
-from .jobs import PendingJob
+from .jobs import FILE_FORMATS, PendingJob
 from .utils import fmt_range
 
 
@@ -28,7 +28,9 @@ def join_kb(lang: str, channel: str) -> InlineKeyboardMarkup:
 
 def menu_kb(lang: str, job_id: str, job: PendingJob) -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
-    for out in job.outputs:
+    main = [o for o in job.outputs if o not in FILE_FORMATS]
+    formats = [o for o in job.outputs if o in FILE_FORMATS]
+    for out in main + formats:
         kb.button(text=t(lang, f"out_{out}"), callback_data=MenuCB(action="out", job=job_id, value=out))
     norm = t(lang, "btn_normalize")
     kb.button(text=f"✅ {norm}" if job.normalize else norm, callback_data=MenuCB(action="norm", job=job_id))
@@ -37,8 +39,8 @@ def menu_kb(lang: str, job_id: str, job: PendingJob) -> InlineKeyboardMarkup:
     trim = t(lang, "btn_trim_set", range=fmt_range(job.trim)) if job.trim else t(lang, "btn_trim")
     kb.button(text=f"✅ {trim}" if job.trim else trim, callback_data=MenuCB(action="trim", job=job_id))
     kb.button(text=t(lang, "btn_cancel"), callback_data=MenuCB(action="close", job=job_id))
-    n = len(job.outputs)
-    kb.adjust(*([2] * (n // 2) + [1] * (n % 2)), 1, 2, 1)
+    n = len(main)
+    kb.adjust(*([2] * (n // 2) + [1] * (n % 2)), *([len(formats)] if formats else []), 1, 2, 1)
     return kb.as_markup()
 
 

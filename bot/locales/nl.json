@@ -1,5 +1,5 @@
 {
-  "start": "Welkom! Stuur me een audiobestand, spraakbericht, video of videobericht (tot {limit} MB).\nIk vraag je wat je wilt ontvangen: spraakbericht, MP3, videobericht, MP4 of tekst.\n✂️ Vóór het omzetten kun je inkorten, de snelheid wijzigen of het volume normaliseren. Je kunt ook een bereik zoals 00:30-01:15 in het bijschrift van het bestand zetten om in te korten.",
+  "start": "Welkom! Stuur me een audiobestand, spraakbericht, video of videobericht (tot {limit} MB).\nIk vraag je wat je wilt ontvangen: spraakbericht, MP3, videobericht, MP4 of tekst.\n✂️ Vóór het omzetten kun je inkorten, de snelheid wijzigen of het volume normaliseren. Je kunt ook een bereik zoals 00:30-01:15 in het bijschrift van het bestand zetten om in te korten.\nMeer formaten: M4A, WAV, FLAC en GIF. Beantwoord in groepen een bestand met /convert.",
   "error_conversion": "Er is een fout opgetreden bij het converteren van het bestand. Probeer het opnieuw.",
   "error_download": "Er is een fout opgetreden bij het downloaden van het bestand. Probeer het opnieuw.",
   "invalid_file": "Stuur een geldig audiobestand (mp3, ogg, wav, m4a, flac, aac, opus...), spraakbericht, video of videobericht.",
@@ -19,7 +19,6 @@
   "not_member": "Je bent nog geen lid van het kanaal! Meld je eerst aan.",
   "join_message": "Je bent lid van alle kanalen!\nStuur je bestand nogmaals.",
   "processing_video": "De video wordt verwerkt, even geduld alstublieft.",
-  "queued": "⏳ Wachten in de wachtrij...",
   "busy": "⏳ Er loopt al een omzetting voor je. Wacht tot die klaar is.",
   "choose_output": "Wat wil je ontvangen? Je kunt eerst de bewerkingsopties instellen.",
   "out_voice": "🎤 Spraakbericht",
@@ -55,5 +54,14 @@
   "broadcast_done": "📣 Rondsturen voltooid.\nVerzonden: {sent}\nMislukt: {failed}\nHebben de bot geblokkeerd: {blocked}",
   "ban_usage": "Gebruik: /ban USER_ID of /unban USER_ID",
   "user_banned": "Gebruiker {user_id} is verbannen.",
-  "user_unbanned": "De verbanning van gebruiker {user_id} is opgeheven."
+  "user_unbanned": "De verbanning van gebruiker {user_id} is opgeheven.",
+  "queued_pos": "⏳ In de wachtrij... (positie {position})",
+  "quota_reached": "Je hebt de daglimiet van {limit} conversies bereikt. Probeer het later opnieuw.",
+  "convert_usage": "Beantwoord een audiobestand, spraakbericht of video met /convert.",
+  "cmd_convert": "Het beantwoorde audio of video omzetten",
+  "backup_caption": "🗄 Databaseback-up {date}",
+  "out_m4a": "M4A",
+  "out_wav": "WAV",
+  "out_flac": "FLAC",
+  "out_gif": "🎞 GIF"
 }

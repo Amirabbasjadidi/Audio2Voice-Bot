@@ -16,6 +16,9 @@ services:
       - bot-data:/data
       # Local-mode getFile returns paths inside this directory; mount it at the same path, read-only.
       - telegram-bot-api-data:/var/lib/telegram-bot-api:ro
+    # Webhook mode (WEBHOOK_URL set): put your HTTPS reverse proxy in front of this port.
+    # ports:
+    #   - "8080:8080"
     restart: unless-stopped
 
   telegram-bot-api:
