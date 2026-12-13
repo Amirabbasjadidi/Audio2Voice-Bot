@@ -1,5 +1,5 @@
 {
-  "start": "欢迎！请发送音频文件、语音消息、视频或圆形视频消息（最大 {limit} MB）。\n我会询问你想要的结果：语音消息、MP3、圆形视频消息、MP4 或文字。\n✂️ 转换前你可以裁剪、调整速度或标准化音量。也可以在文件说明中写上类似 00:30-01:15 的范围来裁剪。",
+  "start": "欢迎！请发送音频文件、语音消息、视频或圆形视频消息（最大 {limit} MB）。\n我会询问你想要的结果：语音消息、MP3、圆形视频消息、MP4 或文字。\n✂️ 转换前你可以裁剪、调整速度或标准化音量。也可以在文件说明中写上类似 00:30-01:15 的范围来裁剪。\n更多格式：M4A、WAV、FLAC 和 GIF。在群组中，用 /convert 回复文件即可。",
   "error_conversion": "文件转换时发生错误。请再试一次。",
   "error_download": "下载文件时发生错误。请再试一次。",
   "invalid_file": "请发送有效的音频文件（mp3、ogg、wav、m4a、flac、aac、opus 等）、语音消息、视频或圆形视频消息。",
@@ -19,7 +19,6 @@
   "not_member": "您尚未加入频道！请先加入。",
   "join_message": "您已加入所有频道！\n请重新发送您的文件。",
   "processing_video": "视频正在处理中，请稍候...",
-  "queued": "⏳ 正在排队等待...",
   "busy": "⏳ 你已有一个转换正在进行，请等待其完成。",
   "choose_output": "你想得到什么？可以先设置编辑选项。",
   "out_voice": "🎤 语音消息",
@@ -55,5 +54,14 @@
   "broadcast_done": "📣 群发完成。\n已发送：{sent}\n失败：{failed}\n已屏蔽机器人：{blocked}",
   "ban_usage": "用法：/ban USER_ID 或 /unban USER_ID",
   "user_banned": "用户 {user_id} 已被封禁。",
-  "user_unbanned": "用户 {user_id} 已被解封。"
+  "user_unbanned": "用户 {user_id} 已被解封。",
+  "queued_pos": "⏳ 正在排队...（第 {position} 位）",
+  "quota_reached": "您已达到每日 {limit} 次转换的上限，请稍后再试。",
+  "convert_usage": "请用 /convert 回复一个音频、语音消息或视频。",
+  "cmd_convert": "转换所回复的音频或视频",
+  "backup_caption": "🗄 数据库备份 {date}",
+  "out_m4a": "M4A",
+  "out_wav": "WAV",
+  "out_flac": "FLAC",
+  "out_gif": "🎞 GIF"
 }

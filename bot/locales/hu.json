@@ -1,5 +1,5 @@
 {
-  "start": "Üdvözöllek! Küldj egy hangfájlt, hangüzenetet, videót vagy videóüzenetet (legfeljebb {limit} MB).\nMegkérdezem, mit szeretnél kapni: hangüzenetet, MP3-at, videóüzenetet, MP4-et vagy szöveget.\n✂️ Átalakítás előtt vághatsz, módosíthatod a sebességet vagy normalizálhatod a hangerőt. A vágáshoz a fájl feliratába is írhatsz egy tartományt, például 00:30-01:15.",
+  "start": "Üdvözöllek! Küldj egy hangfájlt, hangüzenetet, videót vagy videóüzenetet (legfeljebb {limit} MB).\nMegkérdezem, mit szeretnél kapni: hangüzenetet, MP3-at, videóüzenetet, MP4-et vagy szöveget.\n✂️ Átalakítás előtt vághatsz, módosíthatod a sebességet vagy normalizálhatod a hangerőt. A vágáshoz a fájl feliratába is írhatsz egy tartományt, például 00:30-01:15.\nTovábbi formátumok: M4A, WAV, FLAC és GIF. Csoportokban válaszolj egy fájlra a /convert paranccsal.",
   "error_conversion": "Hiba történt a fájl átalakítása közben. Kérem, próbálja újra.",
   "error_download": "Hiba történt a fájl letöltése közben. Kérem, próbálja újra.",
   "invalid_file": "Kérlek, küldj egy érvényes hangfájlt (mp3, ogg, wav, m4a, flac, aac, opus...), hangüzenetet, videót vagy videóüzenetet.",
@@ -19,7 +19,6 @@
   "not_member": "Még nem tagja a csatornának! Kérem, először csatlakozzon.",
   "join_message": "Már minden csatornához csatlakozott!\nKérem, küldje el újra a fájlt.",
   "processing_video": "A videó feldolgozása folyamatban, kérem várjon.",
-  "queued": "⏳ Várakozás a sorban...",
   "busy": "⏳ Már folyamatban van egy átalakításod. Kérlek, várd meg, amíg befejeződik.",
   "choose_output": "Mit szeretnél kapni? Előbb beállíthatod a szerkesztési lehetőségeket.",
   "out_voice": "🎤 Hangüzenet",
@@ -55,5 +54,14 @@
   "broadcast_done": "📣 A körüzenet elküldve.\nElküldve: {sent}\nSikertelen: {failed}\nLetiltották a botot: {blocked}",
   "ban_usage": "Használat: /ban USER_ID vagy /unban USER_ID",
   "user_banned": "A(z) {user_id} felhasználó ki lett tiltva.",
-  "user_unbanned": "A(z) {user_id} felhasználó tiltása feloldva."
+  "user_unbanned": "A(z) {user_id} felhasználó tiltása feloldva.",
+  "queued_pos": "⏳ Várakozás a sorban... ({position}. hely)",
+  "quota_reached": "Elérted a napi {limit} átalakításos korlátot. Kérlek, próbáld újra később.",
+  "convert_usage": "Válaszolj egy hangfájlra, hangüzenetre vagy videóra a /convert paranccsal.",
+  "cmd_convert": "A megválaszolt hang vagy videó átalakítása",
+  "backup_caption": "🗄 Adatbázis-mentés {date}",
+  "out_m4a": "M4A",
+  "out_wav": "WAV",
+  "out_flac": "FLAC",
+  "out_gif": "🎞 GIF"
 }

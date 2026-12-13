@@ -4,13 +4,17 @@ from __future__ import annotations
 import asyncio
 import logging
 import secrets
+from datetime import datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from aiogram import Bot, Router
 from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError, TelegramRetryAfter
 from aiogram.filters import Command, CommandObject
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, FSInputFile, Message
 
 from ..callbacks import BroadcastCB
+from ..config import Settings
 from ..db import Database
 from ..i18n import t
 from ..keyboards import broadcast_kb
@@ -111,3 +115,27 @@ async def cmd_ban(message: Message, command: CommandObject, db: Database, lang: 
 @router.message(Command("unban"))
 async def cmd_unban(message: Message, command: CommandObject, db: Database, lang: str) -> None:
     await _set_ban(message, command, db, lang, False)
+
+
+async def send_backup(bot: Bot, db: Database, chat_id: int, lang: str) -> None:
+    stamp = datetime.now().strftime("%Y-%m-%d_%H-%M")
+    with TemporaryDirectory(prefix="a2v_backup_") as tmp:
+        path = Path(tmp) / f"bot_{stamp}.db"
+        await db.backup(path)
+        await bot.send_document(chat_id, FSInputFile(path), caption=t(lang, "backup_caption", date=stamp))
+
+
+@router.message(Command("backup"))
+async def cmd_backup(message: Message, bot: Bot, db: Database, lang: str) -> None:
+    await send_backup(bot, db, message.chat.id, lang)
+
+
+async def backup_loop(bot: Bot, db: Database, settings: Settings) -> None:
+    """Every BACKUP_HOURS, send a copy of the database to each admin."""
+    while True:
+        await asyncio.sleep(settings.backup_hours * 3600)
+        for admin_id in settings.admin_ids:
+            try:
+                await send_backup(bot, db, admin_id, await db.get_language(admin_id) or "en")
+            except Exception:
+                log.exception("Scheduled backup to admin %s failed", admin_id)

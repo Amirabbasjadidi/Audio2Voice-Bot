@@ -35,6 +35,11 @@ class Settings:
     whisper_model: str = "small"
     whisper_device: str = "cpu"
     whisper_compute_type: str = "int8"
+    daily_limit: int = 0  # conversions per user per 24 h; 0 = unlimited
+    backup_hours: int = 0  # send the database to admins every N hours; 0 = off
+    webhook_url: str = ""  # empty = long polling
+    webhook_port: int = 8080
+    webhook_secret: str = ""
 
     @property
     def is_local(self) -> bool:
@@ -103,4 +108,9 @@ def load_settings() -> Settings:
         whisper_model=os.getenv("WHISPER_MODEL", "").strip() or "small",
         whisper_device=device,
         whisper_compute_type=os.getenv("WHISPER_COMPUTE_TYPE", "").strip() or "int8",
+        daily_limit=_int("DAILY_LIMIT", 0) or 0,
+        backup_hours=_int("BACKUP_HOURS", 0) or 0,
+        webhook_url=os.getenv("WEBHOOK_URL", "").strip().rstrip("/"),
+        webhook_port=_int("WEBHOOK_PORT", 8080) or 8080,
+        webhook_secret=os.getenv("WEBHOOK_SECRET", "").strip(),
     )

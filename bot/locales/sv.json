@@ -1,5 +1,5 @@
 {
-  "start": "Välkommen! Skicka en ljudfil, ett röstmeddelande, en video eller ett videomeddelande (upp till {limit} MB).\nJag frågar vad du vill få: röstmeddelande, MP3, videomeddelande, MP4 eller text.\n✂️ Innan konverteringen kan du klippa, ändra hastigheten eller normalisera volymen. Du kan också skriva ett intervall som 00:30-01:15 i filens bildtext för att klippa den.",
+  "start": "Välkommen! Skicka en ljudfil, ett röstmeddelande, en video eller ett videomeddelande (upp till {limit} MB).\nJag frågar vad du vill få: röstmeddelande, MP3, videomeddelande, MP4 eller text.\n✂️ Innan konverteringen kan du klippa, ändra hastigheten eller normalisera volymen. Du kan också skriva ett intervall som 00:30-01:15 i filens bildtext för att klippa den.\nFler format: M4A, WAV, FLAC och GIF. I grupper, svara på en fil med /convert.",
   "error_conversion": "Ett fel uppstod under filkonverteringen. Försök igen.",
   "error_download": "Ett fel uppstod vid nedladdning av filen. Försök igen.",
   "invalid_file": "Skicka en giltig ljudfil (mp3, ogg, wav, m4a, flac, aac, opus...), ett röstmeddelande, en video eller ett videomeddelande.",
@@ -19,7 +19,6 @@
   "not_member": "Du är inte medlem i kanalen än! Gå med först.",
   "join_message": "Du har gått med i alla kanaler!\nSkicka din fil igen.",
   "processing_video": "Videon bearbetas, vänligen vänta...",
-  "queued": "⏳ Väntar i kön...",
   "busy": "⏳ Du har redan en konvertering som pågår. Vänta tills den är klar.",
   "choose_output": "Vad vill du få? Du kan ställa in redigeringsalternativen först.",
   "out_voice": "🎤 Röstmeddelande",
@@ -55,5 +54,14 @@
   "broadcast_done": "📣 Utskicket är klart.\nSkickade: {sent}\nMisslyckade: {failed}\nHar blockerat boten: {blocked}",
   "ban_usage": "Användning: /ban USER_ID eller /unban USER_ID",
   "user_banned": "Användaren {user_id} har stängts av.",
-  "user_unbanned": "Användaren {user_id} är inte längre avstängd."
+  "user_unbanned": "Användaren {user_id} är inte längre avstängd.",
+  "queued_pos": "⏳ Väntar i kön... (plats {position})",
+  "quota_reached": "Du har nått den dagliga gränsen på {limit} konverteringar. Försök igen senare.",
+  "convert_usage": "Svara på en ljudfil, ett röstmeddelande eller en video med /convert.",
+  "cmd_convert": "Konvertera det besvarade ljudet eller videon",
+  "backup_caption": "🗄 Databassäkerhetskopia {date}",
+  "out_m4a": "M4A",
+  "out_wav": "WAV",
+  "out_flac": "FLAC",
+  "out_gif": "🎞 GIF"
 }

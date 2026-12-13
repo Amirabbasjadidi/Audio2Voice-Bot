@@ -1,5 +1,5 @@
 {
-  "start": "Bem-vindo! Envie-me um ficheiro de áudio, uma mensagem de voz, um vídeo ou uma mensagem de vídeo (até {limit} MB).\nVou perguntar o que pretende obter: mensagem de voz, MP3, mensagem de vídeo, MP4 ou texto.\n✂️ Antes de converter pode cortar, alterar a velocidade ou normalizar o volume. Também pode escrever um intervalo como 00:30-01:15 na legenda do ficheiro para o cortar.",
+  "start": "Bem-vindo! Envie-me um ficheiro de áudio, uma mensagem de voz, um vídeo ou uma mensagem de vídeo (até {limit} MB).\nVou perguntar o que pretende obter: mensagem de voz, MP3, mensagem de vídeo, MP4 ou texto.\n✂️ Antes de converter pode cortar, alterar a velocidade ou normalizar o volume. Também pode escrever um intervalo como 00:30-01:15 na legenda do ficheiro para o cortar.\nMais formatos: M4A, WAV, FLAC e GIF. Em grupos, responda a um arquivo com /convert.",
   "error_conversion": "Ocorreu um erro ao converter o arquivo. Por favor, tente novamente. Calma Calma! 😅",
   "error_download": "Ocorreu um erro ao baixar o arquivo. Por favor, tente novamente.",
   "invalid_file": "Envie um ficheiro de áudio válido (mp3, ogg, wav, m4a, flac, aac, opus...), uma mensagem de voz, um vídeo ou uma mensagem de vídeo.",
@@ -19,7 +19,6 @@
   "not_member": "Você ainda não é membro do canal! Por favor, junte-se primeiro.",
   "join_message": "Você se juntou a todos os canais!\nEnvie seu arquivo novamente.",
   "processing_video": "O vídeo está sendo processado, por favor aguarde.",
-  "queued": "⏳ A aguardar na fila...",
   "busy": "⏳ Já tem uma conversão em curso. Aguarde até terminar.",
   "choose_output": "O que pretende obter? Pode definir primeiro as opções de edição.",
   "out_voice": "🎤 Mensagem de voz",
@@ -55,5 +54,14 @@
   "broadcast_done": "📣 Envio concluído.\nEnviadas: {sent}\nFalhadas: {failed}\nBloquearam o bot: {blocked}",
   "ban_usage": "Utilização: /ban USER_ID ou /unban USER_ID",
   "user_banned": "O utilizador {user_id} foi banido.",
-  "user_unbanned": "O utilizador {user_id} foi desbanido."
+  "user_unbanned": "O utilizador {user_id} foi desbanido.",
+  "queued_pos": "⏳ Aguardando na fila... (posição {position})",
+  "quota_reached": "Você atingiu o limite diário de {limit} conversões. Tente novamente mais tarde.",
+  "convert_usage": "Responda a um áudio, mensagem de voz ou vídeo com /convert.",
+  "cmd_convert": "Converter o áudio ou vídeo respondido",
+  "backup_caption": "🗄 Backup do banco de dados {date}",
+  "out_m4a": "M4A",
+  "out_wav": "WAV",
+  "out_flac": "FLAC",
+  "out_gif": "🎞 GIF"
 }

@@ -1,5 +1,5 @@
 {
-  "start": "Bienvenue ! Envoyez-moi un fichier audio, un message vocal, une vidéo ou une vidéo ronde (jusqu'à {limit} Mo).\nJe vous demanderai ce que vous voulez obtenir : message vocal, MP3, vidéo ronde, MP4 ou texte.\n✂️ Avant la conversion, vous pouvez couper, changer la vitesse ou normaliser le volume. Vous pouvez aussi écrire une plage comme 00:30-01:15 dans la légende du fichier pour le couper.",
+  "start": "Bienvenue ! Envoyez-moi un fichier audio, un message vocal, une vidéo ou une vidéo ronde (jusqu'à {limit} Mo).\nJe vous demanderai ce que vous voulez obtenir : message vocal, MP3, vidéo ronde, MP4 ou texte.\n✂️ Avant la conversion, vous pouvez couper, changer la vitesse ou normaliser le volume. Vous pouvez aussi écrire une plage comme 00:30-01:15 dans la légende du fichier pour le couper.\nPlus de formats : M4A, WAV, FLAC et GIF. Dans les groupes, répondez à un fichier avec /convert.",
   "error_conversion": "Une erreur s'est produite lors de la conversion du fichier. Veuillez réessayer.",
   "error_download": "Une erreur s'est produite lors du téléchargement du fichier. Veuillez réessayer.",
   "invalid_file": "Veuillez envoyer un fichier audio valide (mp3, ogg, wav, m4a, flac, aac, opus...), un message vocal, une vidéo ou une vidéo ronde.",
@@ -19,7 +19,6 @@
   "not_member": "Vous n'êtes pas encore membre du canal ! Veuillez rejoindre d'abord.",
   "join_message": "Vous avez rejoint tous les canaux !\nVeuillez envoyer à nouveau votre fichier.",
   "processing_video": "La vidéo est en cours de traitement, veuillez patienter.",
-  "queued": "⏳ En attente dans la file...",
   "busy": "⏳ Une conversion est déjà en cours pour vous. Veuillez attendre qu'elle se termine.",
   "choose_output": "Que voulez-vous obtenir ? Vous pouvez d'abord régler les options d'édition.",
   "out_voice": "🎤 Message vocal",
@@ -55,5 +54,14 @@
   "broadcast_done": "📣 Diffusion terminée.\nEnvoyés : {sent}\nÉchecs : {failed}\nOnt bloqué le bot : {blocked}",
   "ban_usage": "Utilisation : /ban USER_ID ou /unban USER_ID",
   "user_banned": "L'utilisateur {user_id} a été banni.",
-  "user_unbanned": "L'utilisateur {user_id} a été débanni."
+  "user_unbanned": "L'utilisateur {user_id} a été débanni.",
+  "queued_pos": "⏳ En file d'attente... (position {position})",
+  "quota_reached": "Vous avez atteint la limite quotidienne de {limit} conversions. Réessayez plus tard.",
+  "convert_usage": "Répondez à un fichier audio, un message vocal ou une vidéo avec /convert.",
+  "cmd_convert": "Convertir l'audio ou la vidéo en réponse",
+  "backup_caption": "🗄 Sauvegarde de la base de données {date}",
+  "out_m4a": "M4A",
+  "out_wav": "WAV",
+  "out_flac": "FLAC",
+  "out_gif": "🎞 GIF"
 }

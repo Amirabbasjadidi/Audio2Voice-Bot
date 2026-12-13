@@ -1,5 +1,5 @@
 {
-  "start": "Willkommen! Sende mir eine Audiodatei, eine Sprachnachricht, ein Video oder eine Videonachricht (bis {limit} MB).\nIch frage dich dann, was du haben möchtest: Sprachnachricht, MP3, Videonachricht, MP4 oder Text.\n✂️ Vor der Umwandlung kannst du kürzen, die Geschwindigkeit ändern oder die Lautstärke normalisieren. Du kannst auch einen Bereich wie 00:30-01:15 in die Dateibeschreibung schreiben, um zu kürzen.",
+  "start": "Willkommen! Sende mir eine Audiodatei, eine Sprachnachricht, ein Video oder eine Videonachricht (bis {limit} MB).\nIch frage dich dann, was du haben möchtest: Sprachnachricht, MP3, Videonachricht, MP4 oder Text.\n✂️ Vor der Umwandlung kannst du kürzen, die Geschwindigkeit ändern oder die Lautstärke normalisieren. Du kannst auch einen Bereich wie 00:30-01:15 in die Dateibeschreibung schreiben, um zu kürzen.\nWeitere Formate: M4A, WAV, FLAC und GIF. In Gruppen antworte mit /convert auf eine Datei.",
   "error_conversion": "Es ist ein Fehler bei der Datei-Konvertierung aufgetreten. Bitte versuchen Sie es erneut.",
   "error_download": "Es ist ein Fehler beim Herunterladen der Datei aufgetreten. Bitte versuchen Sie es erneut.",
   "invalid_file": "Bitte sende eine gültige Audiodatei (mp3, ogg, wav, m4a, flac, aac, opus...), eine Sprachnachricht, ein Video oder eine Videonachricht.",
@@ -19,7 +19,6 @@
   "not_member": "Sie sind noch kein Mitglied des Kanals! Bitte treten Sie zuerst bei.",
   "join_message": "Sie sind in allen Kanälen beigetreten!\nSenden Sie Ihre Datei noch einmal.",
   "processing_video": "Das Video wird verarbeitet, bitte warten Sie.",
-  "queued": "⏳ Warte in der Warteschlange...",
   "busy": "⏳ Bei dir läuft bereits eine Umwandlung. Bitte warte, bis sie fertig ist.",
   "choose_output": "Was möchtest du erhalten? Du kannst zuerst die Bearbeitungsoptionen einstellen.",
   "out_voice": "🎤 Sprachnachricht",
@@ -55,5 +54,14 @@
   "broadcast_done": "📣 Rundsendung beendet.\nGesendet: {sent}\nFehlgeschlagen: {failed}\nHaben den Bot blockiert: {blocked}",
   "ban_usage": "Verwendung: /ban USER_ID oder /unban USER_ID",
   "user_banned": "Benutzer {user_id} wurde gesperrt.",
-  "user_unbanned": "Benutzer {user_id} wurde entsperrt."
+  "user_unbanned": "Benutzer {user_id} wurde entsperrt.",
+  "queued_pos": "⏳ In der Warteschlange... (Position {position})",
+  "quota_reached": "Du hast das Tageslimit von {limit} Umwandlungen erreicht. Bitte versuche es später erneut.",
+  "convert_usage": "Antworte auf eine Audiodatei, Sprachnachricht oder ein Video mit /convert.",
+  "cmd_convert": "Beantwortetes Audio oder Video umwandeln",
+  "backup_caption": "🗄 Datenbank-Backup {date}",
+  "out_m4a": "M4A",
+  "out_wav": "WAV",
+  "out_flac": "FLAC",
+  "out_gif": "🎞 GIF"
 }

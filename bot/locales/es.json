@@ -1,5 +1,5 @@
 {
-  "start": "¡Bienvenido! Envíame un archivo de audio, un mensaje de voz, un video o una videonota (hasta {limit} MB).\nTe preguntaré qué quieres obtener: mensaje de voz, MP3, videonota, MP4 o texto.\n✂️ Antes de convertir puedes recortar, cambiar la velocidad o normalizar el volumen. También puedes escribir un rango como 00:30-01:15 en el pie del archivo para recortarlo.",
+  "start": "¡Bienvenido! Envíame un archivo de audio, un mensaje de voz, un video o una videonota (hasta {limit} MB).\nTe preguntaré qué quieres obtener: mensaje de voz, MP3, videonota, MP4 o texto.\n✂️ Antes de convertir puedes recortar, cambiar la velocidad o normalizar el volumen. También puedes escribir un rango como 00:30-01:15 en el pie del archivo para recortarlo.\nMás formatos: M4A, WAV, FLAC y GIF. En grupos, responde a un archivo con /convert.",
   "error_conversion": "Ocurrió un error al convertir el archivo. Por favor, inténtalo de nuevo.",
   "error_download": "Ocurrió un error al descargar el archivo. Por favor, inténtalo de nuevo.",
   "invalid_file": "Envía un archivo de audio válido (mp3, ogg, wav, m4a, flac, aac, opus...), un mensaje de voz, un video o una videonota.",
@@ -19,7 +19,6 @@
   "not_member": "¡Aún no eres miembro del canal! Por favor, únete primero.",
   "join_message": "¡Te has unido a todos los canales!\nPor favor, envía tu archivo de nuevo.",
   "processing_video": "El video está siendo procesado, por favor espera.",
-  "queued": "⏳ Esperando en la cola...",
   "busy": "⏳ Ya tienes una conversión en curso. Espera a que termine.",
   "choose_output": "¿Qué quieres obtener? Primero puedes ajustar las opciones de edición.",
   "out_voice": "🎤 Mensaje de voz",
@@ -55,5 +54,14 @@
   "broadcast_done": "📣 Difusión terminada.\nEnviados: {sent}\nFallidos: {failed}\nHan bloqueado el bot: {blocked}",
   "ban_usage": "Uso: /ban USER_ID o /unban USER_ID",
   "user_banned": "El usuario {user_id} ha sido bloqueado.",
-  "user_unbanned": "El usuario {user_id} ha sido desbloqueado."
+  "user_unbanned": "El usuario {user_id} ha sido desbloqueado.",
+  "queued_pos": "⏳ Esperando en la cola... (posición {position})",
+  "quota_reached": "Has alcanzado el límite diario de {limit} conversiones. Inténtalo más tarde.",
+  "convert_usage": "Responde a un audio, mensaje de voz o video con /convert.",
+  "cmd_convert": "Convertir el audio o video respondido",
+  "backup_caption": "🗄 Copia de seguridad de la base de datos {date}",
+  "out_m4a": "M4A",
+  "out_wav": "WAV",
+  "out_flac": "FLAC",
+  "out_gif": "🎞 GIF"
 }

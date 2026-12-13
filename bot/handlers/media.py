@@ -5,6 +5,8 @@ import mimetypes
 from dataclasses import dataclass
 
 from aiogram import F, Router
+from aiogram.enums import ChatType
+from aiogram.filters import Command
 from aiogram.types import Message
 
 from ..config import Settings
@@ -57,10 +59,28 @@ def detect(message: Message) -> Incoming | None:
     return None
 
 
-@router.message(F.voice | F.audio | F.video | F.video_note | F.document)
+@router.message(Command("convert"))
+async def cmd_convert(message: Message, lang: str, settings: Settings, jobs: JobManager, stt_enabled: bool) -> None:
+    """Groups (and private chats): reply to someone's audio/video with /convert to get the menu."""
+    source = message.reply_to_message
+    if source is None or detect(source) is None:
+        await message.reply(t(lang, "convert_usage"))
+        return
+    # Reply to the command, not the file: the menu and results belong to whoever asked.
+    await _offer(message, source, lang, settings, jobs, stt_enabled)
+
+
+@router.message(F.chat.type == ChatType.PRIVATE, F.voice | F.audio | F.video | F.video_note | F.document)
 async def on_media(message: Message, lang: str, settings: Settings, jobs: JobManager, stt_enabled: bool) -> None:
+    await _offer(message, message, lang, settings, jobs, stt_enabled)
+
+
+async def _offer(
+    message: Message, source: Message, lang: str, settings: Settings, jobs: JobManager, stt_enabled: bool
+) -> None:
+    """Validate `source` and reply to `message` with the output menu."""
     assert message.from_user is not None  # guaranteed by UserMiddleware
-    item = detect(message)
+    item = detect(source)
     if item is None:
         await message.reply(t(lang, "invalid_file"))
         return
@@ -74,8 +94,8 @@ async def on_media(message: Message, lang: str, settings: Settings, jobs: JobMan
         duration=float(item.duration) if item.duration else None, mime=item.mime, file_name=item.file_name,
         outputs=outputs_for(item.kind, stt_enabled),
     )
-    if looks_like_range(message.caption):
-        job.trim = parse_trim_range(message.caption or "", job.duration)
+    if looks_like_range(source.caption):
+        job.trim = parse_trim_range(source.caption or "", job.duration)
         if job.trim is None:
             await message.reply(t(lang, "trim_invalid"))
 

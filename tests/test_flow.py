@@ -5,6 +5,7 @@ The fake session runs in local Bot API mode, so downloads go through aiogram's l
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import itertools
 import json
 import shutil
@@ -33,6 +34,15 @@ from bot.middlewares import throttle
 pytestmark = pytest.mark.skipif(not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="needs ffmpeg")
 
 ADMIN = 1000
+GROUP = -100
+SENT_MEDIA = {  # Send* method -> (message field, required extra fields) so results can be cached
+    "SendVoice": ("voice", {"duration": 1}),
+    "SendAudio": ("audio", {"duration": 1}),
+    "SendDocument": ("document", {}),
+    "SendVideoNote": ("video_note", {"length": 384, "duration": 1}),
+    "SendVideo": ("video", {"width": 2, "height": 2, "duration": 1}),
+    "SendAnimation": ("animation", {"width": 2, "height": 2, "duration": 1}),
+}
 CHAT_MEMBER_STATUS: dict[int, str] = {}
 
 
@@ -76,6 +86,9 @@ class FakeSession(BaseSession):
         elif name.startswith("Send") or name == "EditMessageText":
             result = {"message_id": next(self.ids), "date": int(datetime.now().timestamp()),
                       "chat": {"id": chat_id or 1, "type": "private"}, "text": getattr(method, "text", None)}
+            if name in SENT_MEDIA:
+                field, extra = SENT_MEDIA[name]
+                result[field] = {"file_id": f"sent-{field}-{next(self.ids)}", "file_unique_id": "s", **extra}
         else:
             result = True
         response = self.check_response(bot=bot, method=method, status_code=200,
@@ -111,14 +124,21 @@ def msg(uid: int, **fields: Any) -> Update:
     return Update.model_validate({"update_id": next(_update_ids), "message": message})
 
 
+def group_msg(uid: int, **fields: Any) -> Update:
+    message = {"message_id": next(_msg_ids), "date": int(datetime.now().timestamp()),
+               "chat": {"id": GROUP, "type": "supergroup", "title": "g"}, "from": user(uid), **fields}
+    return Update.model_validate({"update_id": next(_update_ids), "message": message})
+
+
 def cmd(uid: int, text: str, **fields: Any) -> Update:
     entity = [{"type": "bot_command", "offset": 0, "length": len(text.split()[0])}]
     return msg(uid, text=text, entities=entity, **fields)
 
 
-def click(uid: int, data: str, message_id: int = 1) -> Update:
+def click(uid: int, data: str, message_id: int = 1, chat: dict[str, Any] | None = None) -> Update:
+    chat = chat or {"id": uid, "type": "private"}
     cq = {"id": str(next(_update_ids)), "from": user(uid), "chat_instance": "x", "data": data,
-          "message": {"message_id": message_id, "date": int(datetime.now().timestamp()), "chat": {"id": uid, "type": "private"}, "text": "menu"}}
+          "message": {"message_id": message_id, "date": int(datetime.now().timestamp()), "chat": chat, "text": "menu"}}
     return Update.model_validate({"update_id": next(_update_ids), "callback_query": cq})
 
 
@@ -191,6 +211,14 @@ async def _steps(dp: Any, bot: Bot, session: FakeSession, db: Database) -> None:
     await feed(click(1, MenuCB(action="out", job=job, value="mp3").pack()))
     assert session.of("SendAudio")[-1].duration == 2
     assert session.of("SendAudio")[-1].audio.filename == "song.mp3"
+    assert session.of("SendAudio")[-1].title == "song"
+
+    # same file + same options again -> resent from cache by file_id, no new conversion
+    await feed(click(1, MenuCB(action="out", job=job, value="mp3").pack()))
+    assert isinstance(session.of("SendAudio")[-1].audio, str) and session.of("SendAudio")[-1].audio.startswith("sent-")
+    # extra file formats: FLAC comes as a document named after the source
+    await feed(click(1, MenuCB(action="out", job=job, value="flac").pack()))
+    assert session.of("SendDocument")[-1].document.filename == "song.flac"
 
     # someone else's button, expired button
     await feed(click(2, MenuCB(action="out", job=job, value="mp3").pack()))
@@ -210,6 +238,31 @@ async def _steps(dp: Any, bot: Bot, session: FakeSession, db: Database) -> None:
                              "duration": 65, "file_size": 1000}, caption="00:10-00:20"))
     await feed(click(3, MenuCB(action="out", job=last_menu_job(session), value="mp3").pack()))
     assert session.of("SendAudio")[-1].duration == 10
+    await feed(click(3, MenuCB(action="out", job=last_menu_job(session), value="gif").pack()))
+    gif = session.of("SendAnimation")[-1]
+    assert gif.width == 480 and gif.duration == 10
+
+    # groups: plain media is ignored, /convert without a reply explains, /convert as a reply opens the menu
+    before = len(session.calls)
+    await feed(group_msg(6, audio={"file_id": "audio", "file_unique_id": "a", "duration": 5}))
+    assert len(session.calls) == before
+    await feed(group_msg(6, text="/convert", entities=[{"type": "bot_command", "offset": 0, "length": 8}]))
+    assert texts(session)[-1] == t("en", "convert_usage")
+    await feed(group_msg(6, text="/convert", entities=[{"type": "bot_command", "offset": 0, "length": 8}],
+                         reply_to_message={"message_id": 900, "date": 0, "chat": {"id": GROUP, "type": "supergroup"},
+                                           "from": user(7), "voice": {"file_id": "audio", "file_unique_id": "a2",
+                                                                      "duration": 5}}))
+    gjob = last_menu_job(session)
+    group_chat = {"id": GROUP, "type": "supergroup", "title": "g"}
+    await feed(click(7, MenuCB(action="out", job=gjob, value="mp3").pack(), chat=group_chat))
+    assert texts(session)[-1] == t("en", "not_yours")
+    await feed(click(6, MenuCB(action="trim", job=gjob).pack(), chat=group_chat))
+    prompt = session.of("SendMessage")[-1]
+    assert prompt.chat_id == GROUP and prompt.reply_markup.force_reply
+    await feed(group_msg(6, text="1-2"))
+    await feed(click(6, MenuCB(action="out", job=gjob, value="m4a").pack(), chat=group_chat))
+    m4a = session.of("SendAudio")[-1]
+    assert m4a.chat_id == GROUP and m4a.duration == 1 and m4a.audio.filename == "audio.m4a"
 
     # too large, unsupported document
     await feed(msg(4, audio={"file_id": "audio", "file_unique_id": "a", "duration": 5,
@@ -235,6 +288,9 @@ async def _steps(dp: Any, bot: Bot, session: FakeSession, db: Database) -> None:
     await feed(cmd(ADMIN, "/stats"))
     assert texts(session)[-1].startswith("📊")
     assert "voice: 1" in texts(session)[-1]
+    await feed(cmd(ADMIN, "/backup"))
+    backup = session.of("SendDocument")[-1]
+    assert backup.chat_id == ADMIN and backup.document.filename.endswith(".db")
 
     # ban: user gets one notice, then silence; unban restores
     await feed(cmd(ADMIN, "/ban 4"))
@@ -255,9 +311,25 @@ async def _steps(dp: Any, bot: Bot, session: FakeSession, db: Database) -> None:
     await feed(click(ADMIN, BroadcastCB(action="go", key=key).pack()))
     await asyncio.gather(*admin_handlers._tasks)
     copied = {c.chat_id for c in session.of("CopyMessage")}
-    assert copied == {1, 2, 3, 4, 5, ADMIN}
-    assert texts(session)[-1] == t("en", "broadcast_done", sent=5, failed=0, blocked=1)
+    assert copied == {1, 2, 3, 4, 5, 6, 7, ADMIN}
+    assert texts(session)[-1] == t("en", "broadcast_done", sent=7, failed=0, blocked=1)
     assert 3 not in await db.broadcast_targets()
 
     stats = await db.stats()
-    assert stats["jobs"] == 4 and stats["failed"] == 0
+    rows = await (await db.conn.execute("SELECT output_type, status, error FROM jobs")).fetchall()
+    assert stats["jobs"] == 8 and stats["failed"] == 0, rows
+    assert await db.jobs_since(1, 0) == 3  # voice, mp3, flac; the cached mp3 is free
+
+    # daily limit (swap settings on the live dispatcher): user 1 already used 3 conversions today
+    dp["settings"] = dataclasses.replace(dp["settings"], daily_limit=3)
+    plain = {"file_id": "audio", "file_unique_id": "a", "duration": 5, "file_size": 1000}
+    await feed(msg(ADMIN, audio=plain))
+    for value in ("wav", "flac", "voice", "mp3"):  # admins are exempt
+        await feed(click(ADMIN, MenuCB(action="out", job=last_menu_job(session), value=value).pack()))
+        assert texts(session)[-1].startswith(t("en", "success"))
+    await feed(msg(1, audio=plain))
+    ljob = last_menu_job(session)
+    await feed(click(1, MenuCB(action="out", job=ljob, value="m4a").pack()))
+    assert texts(session)[-1] == t("fa", "quota_reached", limit=3)
+    await feed(click(1, MenuCB(action="out", job=ljob, value="wav").pack()))  # admin's result is cached: free
+    assert texts(session)[-1].startswith(t("fa", "success"))

@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from aiogram import Bot
 from aiogram.enums import ChatAction
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.types import BufferedInputFile, FSInputFile, ReplyParameters
+from aiogram.types import BufferedInputFile, FSInputFile, InputFile, Message, ReplyParameters
 from aiogram.utils.chat_action import ChatActionSender
 
 from . import media, stt
@@ -30,6 +30,10 @@ ACTIONS = {
     "video_note": ChatAction.UPLOAD_VIDEO_NOTE,
     "mp3": ChatAction.UPLOAD_DOCUMENT,
     "mp4": ChatAction.UPLOAD_VIDEO,
+    "gif": ChatAction.UPLOAD_VIDEO,
+    "m4a": ChatAction.UPLOAD_DOCUMENT,
+    "wav": ChatAction.UPLOAD_DOCUMENT,
+    "flac": ChatAction.UPLOAD_DOCUMENT,
     "text": ChatAction.TYPING,
 }
 DEFAULT_SUFFIX = {"voice": ".ogg", "video_note": ".mp4", "video": ".mp4", "audio": ".audio"}
@@ -48,15 +52,23 @@ async def run_job(
     started = datetime.now()
     t0 = time.monotonic()
     reply = ReplyParameters(message_id=job.message_id, allow_sending_without_reply=True)
+    position = jobs.queue_position()
     status = await bot.send_message(
-        job.chat_id, t(lang, "queued" if jobs.semaphore.locked() else "downloading"), reply_parameters=reply
+        job.chat_id, t(lang, "queued_pos", position=position) if position else t(lang, "downloading"),
+        reply_parameters=reply,
     )
     edit = media.Edit(job.normalize, job.speed, job.trim)
     duration: float | None = job.duration
     error: str | None = None
+    outcome = "success"
     trimmed_note = False
+    cache_key = job.cache_key(output)
     try:
-        async with jobs.semaphore:
+        if output != "text" and await _send_cached(bot, db, job, reply, output, cache_key):
+            outcome = "cached"
+            await safe_edit(status, f"{t(lang, 'success')}\n{t(lang, 'voice_sent')}")
+            return
+        async with jobs.slot():
             with TemporaryDirectory(prefix="a2v_") as tmp:
                 workdir = Path(tmp)
                 suffix = Path(job.file_name or "").suffix or DEFAULT_SUFFIX.get(job.kind, "")
@@ -98,7 +110,10 @@ async def run_job(
                     if output == "text":
                         await _send_text(bot, job.chat_id, reply, lang, text, detected)
                     else:
-                        await _send_file(bot, job, reply, output, dst, settings)
+                        sent = await _send_file(bot, job, reply, output, dst, settings)
+                        file_id = _file_id(sent)
+                        if file_id:
+                            await db.cache_put(cache_key, file_id)
 
         ended = datetime.now()
         lines = [
@@ -123,30 +138,74 @@ async def run_job(
         await safe_edit(status, text)
     finally:
         await db.add_job(
-            job.user_id, job.kind, output, job.options(), "failed" if error else "success",
+            job.user_id, job.kind, output, job.options(), "failed" if error else outcome,
             duration, int((time.monotonic() - t0) * 1000), error,
         )
 
 
+async def _send_cached(
+    bot: Bot, db: Database, job: PendingJob, reply: ReplyParameters, output: str, key: str
+) -> bool:
+    """Resend an earlier identical result by file_id. False if there is none or Telegram rejects it."""
+    file_id = await db.cache_get(key)
+    if file_id is None:
+        return False
+    try:
+        await _send(bot, job, reply, output, file_id)
+    except TelegramBadRequest as e:
+        log.info("Cached file for %s is no longer usable (%s); converting again", key, e)
+        await db.cache_delete(key)
+        return False
+    return True
+
+
 async def _send_file(
     bot: Bot, job: PendingJob, reply: ReplyParameters, output: str, dst: Path, settings: Settings
-) -> None:
+) -> Message:
     out = await media.probe(dst, settings.ffprobe_path)
     seconds = int(round(out.duration)) if out.duration else None
+    return await _send(bot, job, reply, output, dst, seconds, out.width, out.height)
+
+
+async def _send(
+    bot: Bot, job: PendingJob, reply: ReplyParameters, output: str, file: Path | str,
+    seconds: int | None = None, width: int | None = None, height: int | None = None,
+) -> Message:
+    """Send a result, either a local file or a file_id from the cache."""
     stem = Path(job.file_name).stem if job.file_name else "audio"
+    title = stem if job.file_name else None
+
+    def src(filename: str | None = None) -> InputFile | str:
+        return FSInputFile(file, filename=filename) if isinstance(file, Path) else file
+
+    chat = job.chat_id
     if output == "voice":
-        await bot.send_voice(job.chat_id, FSInputFile(dst), duration=seconds, reply_parameters=reply)
-    elif output == "mp3":
-        await bot.send_audio(job.chat_id, FSInputFile(dst, filename=f"{stem}.mp3"), duration=seconds,
-                             reply_parameters=reply)
-    elif output == "video_note":
-        await bot.send_video_note(
-            job.chat_id, FSInputFile(dst), length=media.VIDEO_NOTE_SIZE,
+        return await bot.send_voice(chat, src(), duration=seconds, reply_parameters=reply)
+    if output in {"mp3", "m4a"}:
+        return await bot.send_audio(chat, src(f"{stem}.{output}"), duration=seconds, title=title,
+                                    reply_parameters=reply)
+    if output in {"wav", "flac"}:
+        return await bot.send_document(chat, src(f"{stem}.{output}"), reply_parameters=reply)
+    if output == "video_note":
+        return await bot.send_video_note(
+            chat, src(), length=media.VIDEO_NOTE_SIZE,
             duration=min(seconds or 0, media.VIDEO_NOTE_MAX_SEC) or None, reply_parameters=reply,
         )
-    elif output == "mp4":
-        await bot.send_video(job.chat_id, FSInputFile(dst, filename="video.mp4"), duration=seconds,
-                             width=out.width, height=out.height, supports_streaming=True, reply_parameters=reply)
+    if output == "gif":
+        return await bot.send_animation(chat, src(f"{stem}.mp4"), duration=seconds, width=width, height=height,
+                                        reply_parameters=reply)
+    if output == "mp4":
+        return await bot.send_video(chat, src("video.mp4"), duration=seconds, width=width, height=height,
+                                    supports_streaming=True, reply_parameters=reply)
+    raise ValueError(f"unknown output {output!r}")
+
+
+def _file_id(message: Message) -> str | None:
+    for attr in ("voice", "audio", "video_note", "animation", "video", "document"):
+        obj = getattr(message, attr, None)
+        if obj is not None:
+            return obj.file_id
+    return None
 
 
 async def _send_text(bot: Bot, chat_id: int, reply: ReplyParameters, lang: str, text: str, detected: str) -> None:

@@ -14,8 +14,10 @@ VIDEO_NOTE_MAX_SEC = 60
 LOUDNORM = "loudnorm=I=-16:TP=-1.5:LRA=11"
 
 # Which stream each output needs from the input.
-NEEDS_VIDEO = {"video_note", "mp4"}
-EXTENSIONS = {"voice": ".ogg", "mp3": ".mp3", "video_note": ".mp4", "mp4": ".mp4", "text": ".wav"}
+NEEDS_VIDEO = {"video_note", "mp4", "gif"}
+EXTENSIONS = {"voice": ".ogg", "mp3": ".mp3", "video_note": ".mp4", "mp4": ".mp4", "text": ".wav",
+              "m4a": ".m4a", "wav": ".wav", "flac": ".flac", "gif": ".mp4"}
+GIF_MAX_WIDTH = 480
 
 
 class MediaError(Exception):
@@ -96,6 +98,12 @@ def build_args(
                  "-c:a", "libopus", "-b:a", "64k", *afilter]
     elif output == "mp3":
         args += ["-vn", "-map", "0:a:0", "-c:a", "libmp3lame", "-b:a", "192k", *afilter]
+    elif output == "m4a":
+        args += ["-vn", "-map", "0:a:0", "-c:a", "aac", "-b:a", "192k", *afilter, "-movflags", "+faststart"]
+    elif output == "wav":
+        args += ["-vn", "-map", "0:a:0", "-c:a", "pcm_s16le", *afilter]
+    elif output == "flac":
+        args += ["-vn", "-map", "0:a:0", "-c:a", "flac", *afilter]
     elif output == "text":
         args += ["-vn", "-map", "0:a:0", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", *afilter]
     elif output == "video_note":
@@ -108,6 +116,11 @@ def build_args(
         vf = setpts + ["scale=trunc(iw/2)*2:trunc(ih/2)*2"]  # libx264 needs even dimensions
         args += ["-map", "0:v:0", "-map", "0:a:0?", "-vf", ",".join(vf),
                  "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", *afilter, "-movflags", "+faststart"]
+    elif output == "gif":
+        # Telegram "GIFs" are silent H.264 MP4s: smaller and smoother than a real .gif
+        vf = setpts + [f"scale='min({GIF_MAX_WIDTH},trunc(iw/2)*2)':-2"]
+        args += ["-map", "0:v:0", "-an", "-vf", ",".join(vf), "-c:v", "libx264", "-preset", "fast",
+                 "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
     else:
         raise ValueError(f"unknown output {output!r}")
     return args + [str(dst)]
